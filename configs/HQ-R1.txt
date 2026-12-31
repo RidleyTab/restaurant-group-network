@@ -1,0 +1,155 @@
+!
+version 15.1
+service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname HQ-R1
+!
+!
+!
+enable secret REMOVED
+!
+!
+ip dhcp excluded-address 10.10.0.129 10.10.0.138
+ip dhcp excluded-address 10.10.0.193 10.10.0.202
+ip dhcp excluded-address 10.10.0.1 10.10.0.10
+ip dhcp excluded-address 10.10.0.65 10.10.0.74
+ip dhcp excluded-address 10.10.0.225 10.10.0.234
+!
+ip dhcp pool HQ-OFFICE
+ network 10.10.0.128 255.255.255.192
+ default-router 10.10.0.129
+ dns-server 10.10.1.66
+ip dhcp pool RA-GUEST
+ network 10.10.0.0 255.255.255.192
+ default-router 10.10.0.1
+ dns-server 10.10.1.66
+ip dhcp pool RA-STAFF
+ network 10.10.0.192 255.255.255.224
+ default-router 10.10.0.193
+ dns-server 10.10.1.66
+ip dhcp pool RB-STAFF
+ network 10.10.0.224 255.255.255.224
+ default-router 10.10.0.225
+ dns-server 10.10.1.66
+ip dhcp pool RB-GUEST
+ network 10.10.0.64 255.255.255.192
+ default-router 10.10.0.65
+ dns-server 10.10.1.66
+!
+!
+!
+no ip cef
+no ipv6 cef
+!
+!
+!
+username admin secret REMOVED
+!
+!
+license udi pid CISCO2911/K9 sn FTX1524U58C-
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip ssh version 2
+ip domain-name restaurant.local
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface GigabitEthernet0/0
+ ip address 10.10.1.101 255.255.255.252
+ ip nat inside
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/1
+ ip address 10.10.1.89 255.255.255.252
+ ip nat inside
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/2
+ ip address 10.10.1.93 255.255.255.252
+ ip nat inside
+ duplex auto
+ speed auto
+!
+interface Serial0/3/0
+ ip address 10.10.1.97 255.255.255.252
+ ip nat outside
+ clock rate 128000
+!
+interface Serial0/3/1
+ no ip address
+ clock rate 2000000
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+router ospf 1
+ router-id 1.1.1.1
+ log-adjacency-changes
+ auto-cost reference-bandwidth 100000
+ network 10.10.1.100 0.0.0.3 area 0
+ network 10.10.1.88 0.0.0.3 area 0
+ network 10.10.1.92 0.0.0.3 area 0
+ default-information originate
+!
+ip nat inside source list NAT-INSIDE interface Serial0/3/0 overload
+ip classless
+ip route 0.0.0.0 0.0.0.0 10.10.1.98 
+!
+ip flow-export version 9
+!
+!
+ip access-list standard NAT-INSIDE
+ permit 10.10.0.0 0.0.1.255
+ip access-list standard MGMT-ONLY
+ permit 10.10.1.48 0.0.0.15
+ permit 10.10.1.72 0.0.0.7
+ permit 10.10.1.80 0.0.0.7
+!
+!
+!
+!
+!
+logging trap debugging
+logging 10.10.1.66
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ access-class MGMT-ONLY in
+ login local
+ transport input ssh
+line vty 5 15
+ access-class MGMT-ONLY in
+ login local
+ transport input ssh
+!
+!
+ntp authentication-key 1 md5 REMOVED
+ntp authenticate
+ntp trusted-key 1
+ntp server 10.10.1.66 key 1
+!
+end
+

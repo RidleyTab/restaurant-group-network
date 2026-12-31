@@ -1,0 +1,204 @@
+!
+version 12.2(37)SE1
+service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname HQ-CORE
+!
+!
+no profinet
+enable secret REMOVED
+!
+!
+!
+!
+!
+ip routing
+!
+!
+!
+!
+username admin secret REMOVED
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip ssh version 2
+ip domain-name restaurant.local
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree vlan 10,20,50,99 priority 24576
+!
+!
+!
+!
+!
+!
+interface Port-channel1
+ switchport trunk native vlan 1000
+ switchport trunk allowed vlan 10,20,99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface Port-channel2
+ switchport trunk native vlan 1000
+ switchport trunk allowed vlan 50,99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface FastEthernet0/1
+ switchport trunk native vlan 1000
+ switchport trunk allowed vlan 10,20,99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 1 mode active
+!
+interface FastEthernet0/2
+ switchport trunk native vlan 1000
+ switchport trunk allowed vlan 10,20,99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 1 mode active
+!
+interface FastEthernet0/3
+ switchport trunk native vlan 1000
+ switchport trunk allowed vlan 50,99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 2 mode active
+!
+interface FastEthernet0/4
+ switchport trunk native vlan 1000
+ switchport trunk allowed vlan 50,99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 2 mode active
+!
+interface FastEthernet0/5
+!
+interface FastEthernet0/6
+!
+interface FastEthernet0/7
+!
+interface FastEthernet0/8
+!
+interface FastEthernet0/9
+!
+interface FastEthernet0/10
+!
+interface FastEthernet0/11
+!
+interface FastEthernet0/12
+!
+interface FastEthernet0/13
+!
+interface FastEthernet0/14
+!
+interface FastEthernet0/15
+!
+interface FastEthernet0/16
+!
+interface FastEthernet0/17
+!
+interface FastEthernet0/18
+!
+interface FastEthernet0/19
+!
+interface FastEthernet0/20
+!
+interface FastEthernet0/21
+!
+interface FastEthernet0/22
+!
+interface FastEthernet0/23
+!
+interface FastEthernet0/24
+!
+interface GigabitEthernet0/1
+ no switchport
+ ip address 10.10.1.102 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/2
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan10
+ mac-address 0090.0cc9.4201
+ ip address 10.10.0.129 255.255.255.192
+ ip helper-address 10.10.1.101
+!
+interface Vlan20
+ mac-address 0090.0cc9.4202
+ ip address 10.10.1.1 255.255.255.240
+!
+interface Vlan50
+ mac-address 0090.0cc9.4203
+ ip address 10.10.1.65 255.255.255.248
+!
+interface Vlan99
+ mac-address 0090.0cc9.4204
+ ip address 10.10.1.49 255.255.255.240
+!
+router ospf 1
+ router-id 4.4.4.4
+ log-adjacency-changes
+ passive-interface default
+ no passive-interface GigabitEthernet0/1
+ auto-cost reference-bandwidth 100000
+ network 10.10.1.100 0.0.0.3 area 0
+ network 10.10.0.128 0.0.0.63 area 0
+ network 10.10.1.48 0.0.0.15 area 0
+ network 10.10.1.64 0.0.0.7 area 0
+ network 10.10.1.0 0.0.0.15 area 0
+!
+ip classless
+!
+ip flow-export version 9
+!
+!
+ip access-list standard MGMT-ONLY
+ permit 10.10.1.48 0.0.0.15
+ permit 10.10.1.72 0.0.0.7
+ permit 10.10.1.80 0.0.0.7
+!
+!
+!
+!
+!
+!
+logging trap debugging
+logging 10.10.1.66
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ access-class MGMT-ONLY in
+ login local
+ transport input ssh
+line vty 5 15
+ access-class MGMT-ONLY in
+ login local
+ transport input ssh
+!
+!
+!
+ntp authentication-key 1 md5 REMOVED
+ntp authenticate
+ntp trusted-key 1
+ntp server 10.10.1.66 key 1
+!
+end
+
